@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"hegel.dev/go/hegel"
+	"hegel.dev/go/hegel/temporal"
 )
 
 func propertyCases() int {
@@ -180,12 +181,12 @@ func metadataGen() hegel.Generator[map[string]any] {
 	})
 }
 
+// Microseconds, because timestamptz stores no finer and a nanosecond would not
+// round-trip.
 func eventAtGen() hegel.Generator[time.Time] {
 	base := time.Date(2020, time.June, 15, 12, 0, 0, 0, time.UTC)
-	return hegel.Composite(func(tc hegel.TestCase) time.Time {
-		offset := hegel.Draw(tc, hegel.Integers[int64](-100_000_000, 100_000_000))
-		return base.Add(time.Duration(offset) * time.Second)
-	})
+	span := 100_000_000 * time.Second
+	return temporal.Datetimes().Min(base.Add(-span)).Max(base.Add(span)).Precision(temporal.PrecisionMicroseconds)
 }
 
 type request struct {
@@ -373,8 +374,8 @@ func mutationGen(prior call, n int, kinds []string) hegel.Generator[mutated] {
 			case hegel.Draw(tc, hegel.Booleans()):
 				m.Call.EventAt = nil
 			default:
-				shift := hegel.Draw(tc, hegel.Integers[int64](1, 1_000_000))
-				m.Call.EventAt = new(prior.EventAt.Add(time.Duration(shift) * time.Second))
+				shift := hegel.Draw(tc, temporal.Durations().Min(time.Microsecond).Max(1_000_000*time.Second).Precision(temporal.PrecisionMicroseconds))
+				m.Call.EventAt = new(prior.EventAt.Add(shift))
 			}
 		case "metadata":
 			m.Call.Metadata = maps.Clone(prior.Metadata)
