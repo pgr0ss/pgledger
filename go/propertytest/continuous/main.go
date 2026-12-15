@@ -2,7 +2,8 @@
 //
 // PGLEDGER_SOAK_DURATION (default 60s) bounds the run. It is an environment
 // variable because hegel.Workload owns the command line and rejects unknown
-// flags.
+// flags. PGLEDGER_HEGEL_REPLAY replays a failure's reproduction blob instead,
+// matching the property tests; hegel's own --replay flag also works.
 package main
 
 import (
@@ -67,7 +68,7 @@ func main() {
 		}
 		hegel.RunStateful(tc, propertytest.NewConcurrentLedger(tc, ctx, conn, &found),
 			propertytest.ConcurrentLedgerOptions(runtime.GOMAXPROCS(0))...)
-	})
+	}, hegel.WithReplay(os.Getenv("PGLEDGER_HEGEL_REPLAY")))
 
 	report()
 }

@@ -106,7 +106,7 @@ Common commands:
 Tests are Go integration tests using pgx and testify. They connect to PostgreSQL at `postgres://pgledger:pgledger@localhost:5432/pgledger`, where the port comes from `POSTGRES_PORT` (default 5432) via `go/internal/dburl`. All tests call the SQL functions directly and verify results through the views.
 
 - `go/test/` — example tests: one scenario per test, exact expected values.
-- `go/propertytest/` — Hegel property tests: generators, an in-memory oracle (`model`) that predicts acceptance and balances, structural invariants over the views, and two state machines (sequential against the oracle, concurrent against conservation and the balance constraints). `PGLEDGER_HEGEL_CASES` (default 100) sets the per-test case budget; `PGLEDGER_SOAK_DURATION` (default 60s) bounds `propertytest/continuous`.
+- `go/propertytest/` — Hegel property tests: generators, an in-memory oracle (`model`) that predicts acceptance and balances, structural invariants over the views, and two state machines (sequential against the oracle, concurrent against conservation and the balance constraints). `PGLEDGER_HEGEL_CASES` (default 100) sets the per-test case budget; `PGLEDGER_SOAK_DURATION` (default 60s) bounds `propertytest/continuous`. `PGLEDGER_HEGEL_REPLAY` takes the blob from a failure's `hegel.WithReplay("…")` line and replays only that example: pair it with `-run '^TestName$'` for `go test`, since every test in the package would otherwise try the blob, and use a blob from `propertytest/continuous` only with `propertytest/continuous`.
 
 Shared helpers live in `go/testhelpers/`, which defines Go structs (Account, Transfer, Entry) mapping to the view columns plus helpers for creating accounts, transfers, and querying entries.
 
