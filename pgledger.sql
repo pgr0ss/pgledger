@@ -66,6 +66,7 @@ CREATE TABLE pgledger_transfers (
 CREATE INDEX ON pgledger_transfers (from_account_id);
 CREATE INDEX ON pgledger_transfers (to_account_id);
 CREATE INDEX ON pgledger_transfers (event_at);
+CREATE INDEX ON pgledger_transfers (created_at);
 
 -- One row per transfer created by a call with an idempotency key. request_index
 -- is the transfer's 1-based position in the call, so every claiming call writes
@@ -90,6 +91,7 @@ CREATE TABLE pgledger_entries (
 
 CREATE INDEX ON pgledger_entries (account_id);
 CREATE INDEX ON pgledger_entries (transfer_id);
+CREATE INDEX ON pgledger_entries (created_at);
 
 CREATE VIEW pgledger_accounts_view AS
 SELECT
