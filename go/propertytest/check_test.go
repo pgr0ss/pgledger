@@ -2,6 +2,7 @@ package propertytest
 
 import (
 	"context"
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -30,6 +31,7 @@ func check(t *testing.T, body func(*T), opts ...hegel.Option) {
 	opts = append([]hegel.Option{
 		hegel.WithTestCases(propertyCases()),
 		hegel.WithDatabase(filepath.Join("testdata", "hegel", t.Name())),
+		hegel.WithReplay(os.Getenv("PGLEDGER_HEGEL_REPLAY")),
 	}, opts...)
 	if err := hegel.Run(func(tc hegel.TestCase) { body(&T{TestCase: tc, t: t}) }, opts...); err != nil {
 		t.Fatal(err)
