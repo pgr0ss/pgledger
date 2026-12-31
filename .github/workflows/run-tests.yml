@@ -45,6 +45,9 @@ jobs:
         env:
           POSTGRES_VERSION: ${{ matrix.postgres_version }}
 
+      - name: Fail if formatting or go mod tidy changed files
+        run: git diff --exit-code
+
       - name: Run property tests
         run: just --time --timestamp property-tests
         env:
