@@ -14,8 +14,25 @@ jobs:
   test:
     runs-on: ubuntu-26.04
     strategy:
+      fail-fast: false
       matrix:
-        postgres_version: ["15", "16", "17", "18", "19"]
+        include:
+          - postgres_image: "postgres:15"
+            postgres_version: "15"
+          - postgres_image: "postgres:16"
+            postgres_version: "16"
+          - postgres_image: "postgres:17"
+            postgres_version: "17"
+          - postgres_image: "postgres:18"
+            postgres_version: "18"
+          - postgres_image: "postgres:19"
+            postgres_version: "19"
+          - postgres_image: "malisper/pgrust:v0.4-beta"
+            postgres_version: "18"
+
+    env:
+      POSTGRES_IMAGE: ${{ matrix.postgres_image }}
+      POSTGRES_VERSION: ${{ matrix.postgres_version }}
 
     steps:
       - uses: actions/checkout@v7
@@ -34,16 +51,12 @@ jobs:
 
       - name: Start Docker Compose
         run: docker compose up --pull always --wait
-        env:
-          POSTGRES_VERSION: ${{ matrix.postgres_version }}
 
       - name: Print PostgreSQL version
         run: just --time --timestamp dbversion
 
       - name: Run tests and linters
         run: just --time --timestamp check
-        env:
-          POSTGRES_VERSION: ${{ matrix.postgres_version }}
 
       - name: Fail if formatting or go mod tidy changed files
         run: git diff --exit-code
@@ -51,7 +64,6 @@ jobs:
       - name: Run property tests
         run: just --time --timestamp property-tests
         env:
-          POSTGRES_VERSION: ${{ matrix.postgres_version }}
           PGLEDGER_HEGEL_CASES: 500
 
   all-tests-passed:
