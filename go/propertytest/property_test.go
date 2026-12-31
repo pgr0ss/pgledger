@@ -54,7 +54,7 @@ func TestLedgerInvariantsHoldForWellFormedBatches(t *testing.T) {
 	conn := testhelpers.SetupParallel(t)
 	ctx := t.Context()
 
-	check(t, func(ht *T) {
+	check(t, func(ht *hegel.T) {
 		specs := hegel.Draw(ht, sameCurrencySpecsGen(2, 6, false))
 		s := newScope(ht, ctx, conn, specs)
 
@@ -81,7 +81,7 @@ func TestHostileRequestsNeverCorruptTheLedger(t *testing.T) {
 
 	// Outcome floors alone pass on a run that never draws a hostile value.
 	var accepted, rejected, hostileDrawn, nullDrawn, unknownDrawn, selfDrawn, extremeAccepted coverage
-	check(t, func(ht *T) {
+	check(t, func(ht *hegel.T) {
 		specs := hegel.Draw(ht, sameCurrencySpecsGen(2, 4, false))
 		s := newScope(ht, ctx, conn, specs)
 		m := s.newModel()
@@ -136,7 +136,7 @@ func TestModelPredictsAcceptanceAndBalances(t *testing.T) {
 	ctx := t.Context()
 
 	var accepted, rejected coverage
-	check(t, func(ht *T) {
+	check(t, func(ht *hegel.T) {
 		specs := hegel.Draw(ht, sameCurrencySpecsGen(2, 5, true))
 		s := newScope(ht, ctx, conn, specs)
 		m := s.newModel()
@@ -171,7 +171,7 @@ func TestCrossCurrencyTransfersAreRejectedWithoutTrace(t *testing.T) {
 	conn := testhelpers.SetupParallel(t)
 	ctx := t.Context()
 
-	check(t, func(ht *T) {
+	check(t, func(ht *hegel.T) {
 		specs := hegel.Draw(ht, differentCurrencySpecsGen())
 		s := newScope(ht, ctx, conn, specs)
 
@@ -203,7 +203,7 @@ func TestTransferAndReverseRestoreBalances(t *testing.T) {
 	conn := testhelpers.SetupParallel(t)
 	ctx := t.Context()
 
-	check(t, func(ht *T) {
+	check(t, func(ht *hegel.T) {
 		spec := hegel.Draw(ht, unconstrainedSpecGen())
 		s := newScope(ht, ctx, conn, []accountSpec{spec, spec})
 
@@ -238,7 +238,7 @@ func TestSplitTransferEqualsSingleTransfer(t *testing.T) {
 	conn := testhelpers.SetupParallel(t)
 	ctx := t.Context()
 
-	check(t, func(ht *T) {
+	check(t, func(ht *hegel.T) {
 		// Four accounts in one currency: 0->1 gets the split pair, 2->3 the sum.
 		specs := make([]accountSpec, 4)
 		currency := hegel.Draw(ht, currencyGen())
@@ -281,7 +281,7 @@ func TestBatchOrderDoesNotChangeBalances(t *testing.T) {
 	conn := testhelpers.SetupParallel(t)
 	ctx := t.Context()
 
-	check(t, func(ht *T) {
+	check(t, func(ht *hegel.T) {
 		// Two disjoint halves of the same shape: the first runs the batch as
 		// drawn, the second runs the permutation.
 		half := hegel.Draw(ht, hegel.Integers(2, 4))
@@ -330,7 +330,7 @@ func TestIdempotentReplayReturnsOriginalTransfers(t *testing.T) {
 	conn := testhelpers.SetupParallel(t)
 	ctx := t.Context()
 
-	check(t, func(ht *T) {
+	check(t, func(ht *hegel.T) {
 		specs := hegel.Draw(ht, sameCurrencySpecsGen(2, 4, false))
 		s := newScope(ht, ctx, conn, specs)
 		m := s.newModel()
@@ -361,7 +361,7 @@ func TestIdempotencyKeyMismatchIsRejectedWithoutTrace(t *testing.T) {
 	for _, kind := range allMutations {
 		kinds[kind] = &coverage{}
 	}
-	check(t, func(ht *T) {
+	check(t, func(ht *hegel.T) {
 		specs := hegel.Draw(ht, sameCurrencySpecsGen(2, 4, false))
 		s := newScope(ht, ctx, conn, specs)
 		m := s.newModel()
@@ -403,7 +403,7 @@ func TestModelPredictsIdempotentOutcomes(t *testing.T) {
 	ctx := t.Context()
 
 	var replays, mismatches coverage
-	check(t, func(ht *T) {
+	check(t, func(ht *hegel.T) {
 		specs := hegel.Draw(ht, sameCurrencySpecsGen(2, 4, hegel.Draw(ht, hegel.Booleans())))
 		s := newScope(ht, ctx, conn, specs)
 		m := s.newModel()
@@ -436,7 +436,7 @@ func TestRejectedCallDoesNotClaimItsKey(t *testing.T) {
 	conn := testhelpers.SetupParallel(t)
 	ctx := t.Context()
 
-	check(t, func(ht *T) {
+	check(t, func(ht *hegel.T) {
 		currency := hegel.Draw(ht, currencyGen())
 		s := newScope(ht, ctx, conn, []accountSpec{
 			{Currency: currency, AllowNeg: false, AllowPos: true},
@@ -483,7 +483,7 @@ func TestConcurrentIdempotentCallsClaimTheKeyOnce(t *testing.T) {
 	ctx := t.Context()
 
 	var contested, staleSnapshots, staleOnOtherAccounts coverage
-	check(t, func(ht *T) {
+	check(t, func(ht *hegel.T) {
 		// The second half of the accounts mirrors the first, so a call shifted
 		// onto it shares no account with the base. A stale snapshot there
 		// reaches the key's primary key instead of failing to lock an account
@@ -645,7 +645,7 @@ func TestEventAtAndMetadataApplyToEveryTransferInBatch(t *testing.T) {
 		return now
 	}
 
-	check(t, func(ht *T) {
+	check(t, func(ht *hegel.T) {
 		specs := hegel.Draw(ht, sameCurrencySpecsGen(2, 4, false))
 		s := newScope(ht, ctx, conn, specs)
 		batch := hegel.Draw(ht, batchGen(len(specs), amountGen()))
@@ -698,7 +698,7 @@ func TestMetadataRoundTripsAsJsonb(t *testing.T) {
 	conn := testhelpers.SetupParallel(t)
 	ctx := t.Context()
 
-	check(t, func(ht *T) {
+	check(t, func(ht *hegel.T) {
 		spec := hegel.Draw(ht, unconstrainedSpecGen())
 		s := newScope(ht, ctx, conn, []accountSpec{spec, spec})
 
@@ -742,7 +742,7 @@ func TestHistoricalBalancesReplayFromEntries(t *testing.T) {
 	conn := testhelpers.SetupParallel(t)
 	ctx := t.Context()
 
-	check(t, func(ht *T) {
+	check(t, func(ht *hegel.T) {
 		specs := hegel.Draw(ht, sameCurrencySpecsGen(2, 4, false))
 		s := newScope(ht, ctx, conn, specs)
 		m := s.newModel()
