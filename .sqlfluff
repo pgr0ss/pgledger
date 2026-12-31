@@ -38,11 +38,6 @@ capitalisation_policy = upper
 [sqlfluff:rules:capitalisation.types]
 extended_capitalisation_policy = upper
 
-# This fixes the \gset syntax like :'user1_id'
-[sqlfluff:layout:type:colon]
-spacing_before = touch
-spacing_after = touch
-
 # This allows these unreserved keywords to be used as column names
 #   https://docs.sqlfluff.com/en/stable/reference/rules.html#rule-references.keywords
 #   https://www.postgresql.org/docs/current/sql-keywords-appendix.html
