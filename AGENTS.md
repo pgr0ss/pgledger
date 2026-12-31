@@ -116,7 +116,7 @@ PostgreSQL versions 15, 16, 17, 18, and 19 are tested in CI.
 
 ## SQL formatting
 
-SQL files are formatted with sqlfluff (via `uvx sqlfluff@4.0.0`). Configuration is in `.sqlfluff`.
+SQL files are formatted with sqlfluff (installed by mise). Configuration is in `.sqlfluff`.
 
 ## Examples
 
