@@ -17,7 +17,7 @@ SELECT id FROM pgledger_create_account('account1', 'USD') \gset account1_
 SELECT id FROM pgledger_create_account('account2', 'USD') \gset account2_
 
 -- Create an idempotency_key (normally, you'll do this in application code)
-SELECT uuidv4() AS idempotency_key \gset
+SELECT gen_random_uuid() AS idempotency_key \gset
 
 SELECT :'idempotency_key';
 
@@ -101,5 +101,5 @@ SELECT * FROM pgledger_create_transfer(
     :'account1_id',
     :'account2_id',
     12.00,
-    idempotency_key => uuidv4()::TEXT
+    idempotency_key => gen_random_uuid()::TEXT
 );
